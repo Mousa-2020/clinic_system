@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Doctor Dashboard</title>
+    <style>
+        body { font-family: Arial; background:#eef2f3; padding:20px; }
+        .box { background:white; padding:20px; border-radius:10px; max-width:900px; margin:auto; }
+        table { width:100%; border-collapse:collapse; margin-top:20px; }
+        th, td { border:1px solid #ccc; padding:10px; text-align:left; }
+        th { background:#f0f0f0; }
+        label { display:block; margin-top:10px; }
+        select, input { width:100%; padding:10px; border-radius:5px; border:1px solid #bbb; }
+        button { padding:10px 15px; background:#007bff; color:white; border:none; margin-top:10px; border-radius:5px; }
+        a.delete { color:red; text-decoration:none; }
+        a.delete:hover { text-decoration:underline; }
+    </style>
+</head>
+<body>
+
+<div class="box">
+    <h2>Doctor Dashboard</h2>
+
+    <form method="GET">
+
+        <label>Select Doctor:</label>
+        <select name="doctor">
+            <option value="">All</option>
+            {% for d in doctors %}
+                <option value="{{ d.name }}" {% if selected_doctor == d.name %}selected{% endif %}>
+                    {{ d.name }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <label>Day:</label>
+        <input name="day" value="{{ selected_day }}">
+
+        <label>Hide Patient Names?</label>
+        <select name="hide">
+            <option value="no" {% if hide_names == 'no' %}selected{% endif %}>No</option>
+            <option value="yes" {% if hide_names == 'yes' %}selected{% endif %}>Yes</option>
+        </select>
+
+        <button type="submit">Apply Filters</button>
+    </form>
+
+    <h3>Appointments</h3>
+
+    <table>
+        <tr>
+            <th>ID</th>
+            <th>Doctor</th>
+            <th>Patient</th>
+            <th>Phone</th>
+            <th>Day</th>
+            <th>Time</th>
+            <th>Delete</th>
+        </tr>
+
+        {% for a in filtered %}
+        <tr>
+            <td>{{ a.id }}</td>
+            <td>{{ a.doctor }}</td>
+            <td>
+                {% if hide_names == "yes" %}
+                    (hidden)
+                {% else %}
+                    {{ a.patient }}
+                {% endif %}
+            </td>
+            <td>{{ a.phone }}</td>
+            <td>{{ a.day }}</td>
+            <td>{{ a.time }}</td>
+            <td><a class="delete" href="/delete/{{ a.id }}">Delete</a></td>
+        </tr>
+        {% endfor %}
+    </table>
+</div>
+
+</body>
+</html>
